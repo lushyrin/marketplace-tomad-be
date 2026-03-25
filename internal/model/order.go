@@ -11,11 +11,9 @@ const (
 	OrderStatusCancelled  OrderStatus = "cancelled"
 )
 
-// Order is one checkout session per buyer.
-// Splits into SubOrders per shop for fulfillment.
 type Order struct {
 	Base
-	UserID          string      `gorm:"not null" json:"user_id"`
+	UserID          string      `gorm:"not null;index" json:"user_id"`
 	Status          OrderStatus `gorm:"type:varchar(20);default:'pending'" json:"status"`
 	TotalAmount     int64       `gorm:"not null" json:"total_amount"`
 	ShippingName    string      `json:"shipping_name"`
@@ -31,7 +29,7 @@ type Order struct {
 
 type SubOrder struct {
 	Base
-	OrderID  string      `gorm:"not null" json:"order_id"`
+	OrderID  string      `gorm:"not null;index" json:"order_id"`
 	ShopID   string      `gorm:"not null" json:"shop_id"`
 	Status   OrderStatus `gorm:"type:varchar(20);default:'pending'" json:"status"`
 	Subtotal int64       `gorm:"not null" json:"subtotal"`
@@ -43,10 +41,10 @@ type SubOrder struct {
 
 type OrderItem struct {
 	Base
-	SubOrderID  string `gorm:"not null" json:"sub_order_id"`
+	SubOrderID  string `gorm:"not null;index" json:"sub_order_id"`
 	ProductID   string `gorm:"not null" json:"product_id"`
-	ProductName string `json:"product_name"`          // snapshot
-	Price       int64  `gorm:"not null" json:"price"` // snapshot
+	ProductName string `json:"product_name"`
+	Price       int64  `gorm:"not null" json:"price"`
 	Quantity    int    `gorm:"not null" json:"quantity"`
 	Subtotal    int64  `gorm:"not null" json:"subtotal"`
 

@@ -20,4 +20,5 @@ type User struct {
 
 	Shop   *Shop
 	Orders []Order
+	Cart   *Cart
 }

@@ -10,7 +10,7 @@ type Cart struct {
 
 type CartItem struct {
 	Base
-	CartID    string `gorm:"not null" json:"cart_id"`
+	CartID    string `gorm:"not null;index" json:"cart_id"`
 	ProductID string `gorm:"not null" json:"product_id"`
 	Quantity  int    `gorm:"not null" json:"quantity"`
 

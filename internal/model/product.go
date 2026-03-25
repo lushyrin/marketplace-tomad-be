@@ -2,8 +2,8 @@ package models
 
 type Product struct {
 	Base
-	ShopID      string  `gorm:"not null" json:"shop_id"`
-	CategoryID  string  `gorm:"not null" json:"category_id"`
+	ShopID      string  `gorm:"not null;index" json:"shop_id"`
+	CategoryID  string  `gorm:"not null;undex" json:"category_id"`
 	Name        string  `gorm:"not null" json:"name"`
 	Slug        string  `gorm:"uniqueIndex;not null" json:"slug"`
 	Description string  `json:"description"`
@@ -22,7 +22,7 @@ type ProductImage struct {
 	ProductID string `gorm:"not null" json:"product_id"`
 	URL       string `gorm:"not null" json:"url"`
 	IsPrimary bool   `gorm:"default:false" json:"is_primary"`
-	SortOrder int    `json:"sort_order"`
+	SortOrder int    `gorm:"default:0" json:"sort_order"`
 
 	Product Product
 }

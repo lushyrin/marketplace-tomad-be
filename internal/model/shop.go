@@ -26,4 +26,5 @@ type Shop struct {
 
 	User     User
 	Products []Product
+	Payout   []Payout
 }
