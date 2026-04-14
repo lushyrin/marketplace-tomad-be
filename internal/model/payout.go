@@ -11,8 +11,8 @@ const (
 
 type Payout struct {
 	Base
-	ShopID        string       `gorm:"not null" json:"shop_id"`
-	subOrderID    string       `gorm:"uniqueIndex;not null" json:"sub_order_id"`
+	ShopID        string       `gorm:"not null;index" json:"shop_id"`
+	SubOrderID    string       `gorm:"uniqueIndex;not null" json:"sub_order_id"`
 	Amount        int64        `gorm:"not null" json:"amount"`
 	Status        PayoutStatus `gorm:"type:varchar(20);default:'pending'" json:"status"`
 	Notes         string       `json:"notes"`

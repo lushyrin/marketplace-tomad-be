@@ -4,6 +4,7 @@ import (
 	"errors"
 	"time"
 	"tomad/internal/dto"
+	"tomad/internal/middleware"
 	models "tomad/internal/model"
 	"tomad/internal/repository"
 
@@ -37,6 +38,7 @@ func (s *authService) Register(req dto.RegisterRequest) (*dto.AuthResponse, erro
 	if !errors.Is(err, gorm.ErrRecordNotFound) {
 		return nil, err
 	}
+
 	hashed, err := bcrypt.GenerateFromPassword([]byte(req.Password), bcrypt.DefaultCost)
 	if err != nil {
 		return nil, err
@@ -58,7 +60,6 @@ func (s *authService) Register(req dto.RegisterRequest) (*dto.AuthResponse, erro
 	}
 
 	return &dto.AuthResponse{Token: token, User: toUserProfile(user)}, nil
-
 }
 
 func (s *authService) Login(req dto.LoginRequest) (*dto.AuthResponse, error) {
@@ -134,17 +135,8 @@ func (s *authService) ChangePassword(userID string, req dto.ChangePasswordReques
 	return s.userRepo.Update(user)
 }
 
-//helpers
-
-type JWTClaims struct {
-	UserID   string `json:"user_id"`
-	IsAdmin  bool   `json:"is_admin"`
-	IsSeller bool   `json:"is_seller"`
-	jwt.RegisteredClaims
-}
-
 func (s *authService) generateToken(user *models.User) (string, error) {
-	claims := JWTClaims{
+	claims := middleware.JWTClaims{
 		UserID:   user.ID,
 		IsAdmin:  user.IsAdmin,
 		IsSeller: user.IsSeller,

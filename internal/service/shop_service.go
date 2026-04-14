@@ -14,8 +14,6 @@ type ShopService interface {
 	GetMyShop(userID string) (*models.Shop, error)
 	UpdateShop(userID string, req dto.UpdateShopRequest) (*models.Shop, error)
 	UpdateBankInfo(userID string, req dto.UpdateBankRequest) (*models.Shop, error)
-
-	// Admin
 	ListShops(status models.ShopStatus, page, limit int) ([]models.Shop, int64, error)
 	UpdateShopStatus(shopID string, req dto.UpdateShopStatusRequest) (*models.Shop, error)
 }
@@ -30,11 +28,9 @@ func NewShopService(shopRepo repository.ShopRepository, userRepo repository.User
 }
 
 func (s *shopService) CreateShop(userID string, req dto.CreateShopRequest) (*models.Shop, error) {
-	// One shop per user
 	if existing, err := s.shopRepo.FindByUserID(userID); err == nil && existing != nil {
 		return nil, errors.New("user already has a shop")
 	}
-
 	if existing, err := s.shopRepo.FindBySlug(req.Slug); err == nil && existing != nil {
 		return nil, errors.New("slug already taken")
 	}
@@ -48,18 +44,18 @@ func (s *shopService) CreateShop(userID string, req dto.CreateShopRequest) (*mod
 		City:        req.City,
 		Status:      models.ShopStatusPending,
 	}
-
 	if err := s.shopRepo.Create(shop); err != nil {
 		return nil, err
 	}
 
-	// Mark user as seller
 	user, err := s.userRepo.FindByID(userID)
 	if err != nil {
 		return nil, err
 	}
 	user.IsSeller = true
-	_ = s.userRepo.Update(user)
+	if err := s.userRepo.Update(user); err != nil {
+		return nil, errors.New("failed to update user seller status")
+	}
 
 	return shop, nil
 }

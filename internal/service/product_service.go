@@ -14,10 +14,8 @@ type ProductService interface {
 	List(filter repository.ProductFilter, page, limit int) ([]models.Product, int64, error)
 	Update(userID, productID string, req dto.UpdateProductRequest) (*models.Product, error)
 	Delete(userID, productID string) error
-
-	// Images
 	AddImage(userID, productID string, req dto.AddProductImageRequest) (*models.ProductImage, error)
-	DeleteImage(userID, imageID string) error
+	DeleteImage(userID, productID, imageID string) error
 	SetPrimaryImage(userID, productID, imageID string) error
 }
 
@@ -167,29 +165,34 @@ func (s *productService) AddImage(userID, productID string, req dto.AddProductIm
 		SortOrder: req.SortOrder,
 	}
 
-	if req.IsPrimary {
-		if err := s.productRepo.AddImage(img); err != nil {
-			return nil, err
-		}
-		_ = s.productRepo.SetPrimaryImage(productID, img.ID)
-		return img, nil
-	}
-
 	if err := s.productRepo.AddImage(img); err != nil {
 		return nil, err
 	}
+
+	if req.IsPrimary {
+		if err := s.productRepo.SetPrimaryImage(productID, img.ID); err != nil {
+			return nil, errors.New("failed to set primary image")
+		}
+	}
+
 	return img, nil
 }
 
-func (s *productService) DeleteImage(userID, imageID string) error {
+// DeleteImage verifies ownership before deleting.
+func (s *productService) DeleteImage(userID, productID, imageID string) error {
 	shop, err := s.getSellerShop(userID)
 	if err != nil {
 		return err
 	}
 
-	product, err := s.productRepo.FindByID(imageID)
-	_ = product
-	_ = shop
+	product, err := s.productRepo.FindByID(productID)
+	if err != nil {
+		return err
+	}
+	if product.ShopID != shop.ID {
+		return errors.New("product does not belong to your shop")
+	}
+
 	return s.productRepo.DeleteImage(imageID)
 }
 
